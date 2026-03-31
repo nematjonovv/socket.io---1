@@ -1,0 +1,60 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Chat</title>
+  </head>
+  <style>
+    body {
+      background-color: gray;
+    }
+    li {
+      color: white;
+    }
+    li > p {
+      color: rgb(185, 52, 52);
+    }
+    #users > li {
+      color: green;
+    }
+  </style>
+  <body>
+    <input id="input" placeholder="Message..." />
+    <button id="btn">Send</button>
+    <ul id="users">
+      <li>Connected users:</li>
+    </ul>
+    <ul id="messages"></ul>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      const name = prompt("Enter your name");
+      const socket = io();
+      document.getElementById("btn").onclick = () => {
+        const val = document.getElementById("input").value;
+      };
+
+      socket.emit("joined", name);
+
+      socket.on("joined", (data) => {
+        const ul = document.getElementById("users");
+        ul.innerHTML = "";
+
+        data.map((u) => {
+          const li = document.createElement("li");
+          li.textContent = u;
+          ul.appendChild(li);
+        });
+      });
+      document.getElementById("btn").onclick = () => {
+        const value = document.getElementById("input").value;
+        socket.emit("message", { user: name, value });
+      };
+
+      socket.on("message", (data) => {
+        const li = document.createElement("li");
+        li.textContent = data.user + "- " + data.value;
+        document.getElementById("messages").appendChild(li);
+      });
+    </script>
+  </body>
+</html>
